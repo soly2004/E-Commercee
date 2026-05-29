@@ -17,26 +17,26 @@ export default function WishlistPage() {
   const [cartDone, setCartDone] = useState<string | null>(null);
 
   const fetchWishlist = useCallback(async () => {
-    if (!session?.user?.token) return;
-    const data = await getLoggedUserWishlist(session.user.token);
+    if (!(session?.user as any)?.token) return;
+    const data = await getLoggedUserWishlist((session?.user as any).token);
     setWishlist(data.data || []);
     setLoading(false);
-  }, [session?.user?.token]);
+  }, [(session?.user as any).token]);
 
   useEffect(() => {
     fetchWishlist();
   }, [fetchWishlist]);
 
   const handleRemove = async (productId: string) => {
-    if (!session?.user?.token) return;
-    await removeProductFromWishlist(productId, session.user.token);
+    if (!(session?.user as any)?.token) return;
+    await removeProductFromWishlist(productId,(session?.user as any).token);
     setWishlist((prev) => prev.filter((p) => p._id !== productId));
   };
 
   const handleAddToCart = async (productId: string) => {
-    if (!session?.user?.token) return;
+    if (!(session?.user as any)?.token) return;
     setCartLoading(productId);
-    await addProductToCart(productId, session.user.token);
+    await addProductToCart(productId, (session?.user as any).token);
     setCartLoading(null);
     setCartDone(productId);
     setTimeout(() => setCartDone(null), 2000);
