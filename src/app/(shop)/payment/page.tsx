@@ -32,23 +32,25 @@ export default function PaymentPage() {
   });
 
   const fetchCart = useCallback(async () => {
-    if (!session?.user?.token) return;
-    const data = await getLoggedUserCart(session.user.token);
+    if (!(session?.user as any)?.token) return;
+const data = await getLoggedUserCart((session?.user as any).token);
     setCart(data.data || null);
     setCartLoading(false);
-  }, [session?.user?.token]);
+  }, [(session?.user as any)?.token]);
 
   useEffect(() => { fetchCart(); }, [fetchCart]);
 
   const onSubmit = async (formData: FormData) => {
-    if (!session?.user?.token || !cart?._id) return;
+    if (!(session?.user as any)?.token || !cart?._id) return;
     setSubmitting(true);
     const shippingAddress = { details: formData.details, phone: formData.phone, city: formData.city };
     if (paymentMethod === "cash") {
-      await createCashOrder(cart._id, shippingAddress, session.user.token);
+      await createCashOrder(cart._id, shippingAddress, (session?.user as any).token
+);
       setSuccess(true);
     } else {
-      const res = await createOnlineOrder(cart._id, shippingAddress, session.user.token);
+      const res = await createOnlineOrder(cart._id, shippingAddress, (session?.user as any).token
+);
       if (res.session?.url) window.location.href = res.session.url;
     }
     setSubmitting(false);
