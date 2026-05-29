@@ -1,5 +1,3 @@
-
-
 import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 
@@ -9,43 +7,49 @@ export const authOptions: NextAuthOptions = {
       name: "Exclusive",
       credentials: {
         email: { label: "User Email", placeholder: "example@domain.com", type: "email" },
-        password: { label: "User password", placeholder: "*******", type: "password" }
+        password: { label: "User password", placeholder: "*******", type: "password" },
       },
-      async authorize(credentials: Record<string, string> | undefined, _req) {
-        // call api signin
-        // credentials => values from form
-        // success => User data (obj)
-        // error => false / null
-
-         try {
-            const resp = await fetch('https://ecommerce.routemisr.com/api/v1/auth/signin', {
-              method: 'POST',
-              body: JSON.stringify({
-                email:credentials?.email,
-                password:credentials?.password
-              }),
-              headers: { 'Content-Type': 'application/json' }
-            })
-            const data = await resp.json()
-           
-           console.log('authorize',data)
-
-
+      async authorize(credentials) {
+        try {
+          const resp = await fetch("https://ecommerce.routemisr.com/api/v1/auth/signin", {
+            method: "POST",
+            body: JSON.stringify({
+              email: credentials?.email,
+              password: credentials?.password,
+            }),
+            headers: { "Content-Type": "application/json" },
+          });
+          const data = await resp.json();
+          if (data.message === "success") {
             return {
-                email:data.user.email,
-                name:data.user.name,
-                id:''
-            }
-          } catch (error) {
-           throw new Error((error as Error).message) 
+              id: data.user._id,
+              email: data.user.email,
+              name: data.user.name,
+              token: data.token,
+            };
           }
-        
-      }
-    ,
-      
-    })
+          return null;
+        } catch (error) {
+          throw new Error((error as Error).message);
+        }
+      },
+    }),
   ],
-  pages:{
-    signIn:'/login'
-  }
-}
+  callbacks: {
+    async jwt({ token, user }) {
+      if (user) {
+        token.token = (user as any).token;
+        token.id = user.id;
+      }
+      return token;
+    },
+    async session({ session, token }) {
+      (session.user as any).token = token.token;
+      (session.user as any).id = token.id;
+      return session;
+    },
+  },
+  pages: {
+    signIn: "/login",
+  },
+};
